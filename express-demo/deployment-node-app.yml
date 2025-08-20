@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-demodb-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: node-demodb-app
+  template:
+    metadata:
+      labels:
+        app: node-demodb-app
+    spec:
+      containers:
+        - name: node-app
+          image: devprajwal/node-demodb-app:latest_two
+          ports:
+            - containerPort: 3000
+        - name: mongodb
+          image: devprajwal/node-mongo-db:latest
+
+          ports:
+            - containerPort: 27017
+            - name: mongodb
+
+              image: devprajwal/node-mongo-db:latest
+              
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-nodedb-demo-app
+spec:
+  selector:
+    app: node-demodb-app
+  type: LoadBalancer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 3000
+  externalIPs:
+    - 198.51.100.32

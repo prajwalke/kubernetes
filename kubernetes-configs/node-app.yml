@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+      - name: node-app
+        image: devprajwal/node-mongo-db:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: MONGO_HOST
+          value: service-mongodb   # Internal service name of MongoDB
+        - name: MONGO_PORT
+          value: "27017"
+        - name: MONGO_DB
+          value: mydb
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-node-app
+spec:
+  selector:
+    app: node-app
+  ports:
+  - protocol: TCP
+    port: 8080        # external service port
+    targetPort: 3000  # matches containerPort in node-app
+  type: LoadBalancer
